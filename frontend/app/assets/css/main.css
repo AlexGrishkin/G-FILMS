@@ -1,0 +1,97 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+@layer base {
+  button:not(:disabled):not([aria-disabled="true"]),
+  [role="button"]:not([aria-disabled="true"]),
+  a[data-slot="base"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+@theme {
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #f3f5ef;
+  --color-ink-soft: #a9b0ba;
+  --color-paper: #171a20;
+  --color-paper-deep: #101216;
+  --color-line: #343a44;
+  --color-accent: #c3f56a;
+  --color-accent-deep: #afe450;
+  --color-danger: #ff9a9f;
+}
+
+:root,
+.dark {
+  color-scheme: dark;
+  --ui-bg: var(--color-paper-deep);
+  --ui-bg-muted: var(--color-paper);
+  --ui-bg-elevated: #232831;
+  --ui-bg-accented: #343b46;
+  --ui-bg-inverted: var(--color-paper);
+  --ui-text: var(--color-ink);
+  --ui-text-highlighted: var(--color-ink);
+  --ui-text-toned: #c5cbd2;
+  --ui-text-muted: var(--color-ink-soft);
+  --ui-text-dimmed: #909aa7;
+  --ui-text-inverted: var(--color-ink);
+  --ui-border: var(--color-line);
+  --ui-border-muted: #292e37;
+  --ui-border-accented: #505a68;
+  --ui-primary: var(--color-accent);
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--color-ink);
+  background: radial-gradient(ellipse at 18% 0, #263124 0, transparent 42rem)
+    var(--color-paper-deep);
+}
+
+.font-display {
+  font-family: var(--font-sans);
+}
+
+.film-action {
+  min-height: 2.75rem;
+  background: var(--color-accent);
+  color: #141a0c;
+  font-weight: 700;
+}
+
+.film-action:hover {
+  background: var(--color-accent-deep);
+  color: #141a0c;
+}
+
+.film-dialog {
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  background: var(--color-paper);
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: #69747f var(--color-paper);
+}
+
+@supports not (scrollbar-color: auto) {
+  .film-dialog::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  .film-dialog::-webkit-scrollbar-track {
+    background: var(--color-paper);
+  }
+
+  .film-dialog::-webkit-scrollbar-thumb {
+    border: 2px solid var(--color-paper);
+    border-radius: 999px;
+    background: #69747f;
+  }
+
+  .film-dialog::-webkit-scrollbar-thumb:hover {
+    background: #8995a2;
+  }
+}

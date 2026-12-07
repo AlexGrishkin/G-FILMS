@@ -1,0 +1,9 @@
+//Он говорит: «возьми настройки из tsconfig.json (extends) и для сборки включи только src». То есть основной файл — tsconfig.json, а build-файл — урезанная версия для продакшен-сборки.
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "./src"
+  },
+  "include": ["src"],
+  "exclude": ["node_modules", "test", "dist", "**/*spec.ts"]
+}

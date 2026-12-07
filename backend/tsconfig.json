@@ -1,0 +1,30 @@
+//tsconfig.json — это настройки TypeScript для папки backend. Не код приложения, а инструкция компилятору и редактору: какой диалект JS, куда класть сборку, насколько строгая проверка, какие глобальные типы подключать.
+//
+//Он лежит в корне backend. Отдельно «подключать» его в main.ts не нужно. Его сами находят:
+//
+//WebStorm / Cursor — когда открываешь файлы из backend, читают ближайший tsconfig.json и показывают ошибки вроде TS2694;
+//nest start / nest build — Nest компилирует TypeScript и опирается на конфиг проекта.
+{
+  "compilerOptions": {
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "resolvePackageJsonExports": true,
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "declaration": true,
+    "removeComments": true,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "allowSyntheticDefaultImports": true,
+    "target": "ES2023",
+    "sourceMap": true,
+    "outDir": "./dist",
+    "rootDir": ".",
+    "incremental": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "strictPropertyInitialization": false,
+//    глобальные дополнения вроде Express.Multer при узком types нужно явно разрешить.
+    "types": ["vitest/globals", "node", "multer"]
+  }
+}
