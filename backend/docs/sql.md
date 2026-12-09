@@ -68,4 +68,23 @@ release_year TEXT
   );
   REFERENCES films(id) — связь: этот film_id должен существовать в films. 
 
+- Новая таблица для юзеров
+- VARCHAR(n)	Строка переменной длины
+- UNIQUE	Уникальность значений
+
+  CREATE TABLE users (
+  id SERIAL PRIMARY KEY,
+  username VARCHAR(100) UNIQUE NOT NULL,
+  email VARCHAR(255) UNIQUE NOT NULL,
+  password_hash VARCHAR(255) NOT NULL
+  );
+
+Таблица не создалась, потому что не хватило ; в конце.
+
+В psql приглашение g_films-# (с дефисом) значит: «команда ещё не закончена, жду продолжения». \dt в таком режиме не создаёт таблицу — поэтому в списке только films и film_images.
+
+Сделай так:
+
+Нажми Ctrl+C, чтобы сбросить незакрытый ввод (приглашение снова станет g_films=#).
+Вставь CREATE TABLE целиком и с точкой с запятой в конце:
 

@@ -4,6 +4,7 @@ import { AppService } from './app.service.js';
 import { FilmsModule } from './films/films.module.js';
 import { ConfigModule } from '@nestjs/config';
 import { StorageModule } from './storage/storage.module.js';
+import { AuthModule } from './auth/auth.module.js';
 
 // Модуль — это список, по которому Nest собирает часть приложения.
 // Класс AppController и класс AppService лежат в своих файлах,
@@ -21,6 +22,7 @@ import { StorageModule } from './storage/storage.module.js';
     ConfigModule.forRoot({ isGlobal: true }),
     FilmsModule,
     StorageModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],

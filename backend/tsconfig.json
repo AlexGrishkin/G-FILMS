@@ -25,6 +25,6 @@
     "strict": true,
     "strictPropertyInitialization": false,
 //    глобальные дополнения вроде Express.Multer при узком types нужно явно разрешить.
-    "types": ["vitest/globals", "node", "multer"]
+    "types": ["vitest/globals", "node", "multer", "bcryptjs"]
   }
 }
