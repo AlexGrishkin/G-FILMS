@@ -67,6 +67,15 @@ export class AuthService {
       throw new UnauthorizedException('Неверный логин или пароль');
     return findUser.rows[0];
   }
+  async getUserById(id: number): Promise<Omit<User, 'passwordHash'>> {
+    const findUser = await this.pool.query(
+      'SELECT id, username ,email FROM users WHERE id = $1',
+      [id],
+    );
+    if (!findUser.rows.length)
+      throw new UnauthorizedException('Не авторизован');
+    return findUser.rows[0];
+  }
   async login(login: string, password: string) {
     const { id, username, email, passwordHash } = await this.getUser(login);
     // сравнивает пароль и хеш при декодинге

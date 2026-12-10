@@ -7,8 +7,10 @@ import {
   Param,
   Patch,
   Post,
+  Req,
   UploadedFile,
   UploadedFiles,
+  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { FilmDetail, FilmsService } from './films.service.js';
@@ -16,6 +18,8 @@ import type { FilmItem } from './films.service.js';
 import type { Express } from 'express';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import type { UploadData } from './films.service.js';
+import { SessionAuthGuard } from '../auth/session-auth.guard.js';
+import type { Request } from 'express';
 
 @Controller('/films')
 export class FilmsController {
@@ -38,15 +42,18 @@ export class FilmsController {
   // @UseInterceptors(FileInterceptor('poster')) — «в форме поле файла называется poster, вытащи его»
   //   @UploadedFile() file — сам файл в аргументе метода
   @Post()
+  @UseGuards(SessionAuthGuard)
   @UseInterceptors(FileInterceptor('poster'))
   async createFilm(
     // Декоратор Body Декоратор — ты прикрепляешь инструкцию к классу, методу или параметру, а дальнейшую работу выполняет соответствующий механизм языка или фреймворка.
     // здесь достаем нужные поля из body multipart/form-data
     @Body()
     body: UploadData,
+    @Req() request: Request,
     @UploadedFile() file?: Express.Multer.File,
   ) {
-    return this.filmsService.createFilm(body, file);
+    //! значит: «я уверен, что тут число» (потому что сработал guard).
+    return this.filmsService.createFilm(body, request.session.userId!, file);
   }
   @Delete(':id')
   @HttpCode(204)

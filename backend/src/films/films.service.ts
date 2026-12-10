@@ -77,6 +77,7 @@ export class FilmsService {
   async createFilm(
     body: UploadData,
     // сделали загрузку файла необязательной
+    userId: number,
     file?: Express.Multer.File,
   ): Promise<FilmItem> {
     const imageUrl = file
@@ -88,8 +89,8 @@ export class FilmsService {
       : null;
 
     const film = await this.pool.query(
-      'INSERT INTO films (name, description, release_year, poster_url) VALUES ($1, $2, $3, $4) RETURNING id, name, description, release_year AS "releaseYear", poster_url AS "posterUrl"',
-      [body.name, body?.description, body?.releaseYear, imageUrl],
+      'INSERT INTO films (name, description, release_year, poster_url, user_id) VALUES ($1, $2, $3, $4, $5) RETURNING id, name, description, release_year AS "releaseYear", poster_url AS "posterUrl"',
+      [body.name, body?.description, body?.releaseYear, imageUrl, userId],
     );
 
     return film.rows[0];

@@ -1,7 +1,16 @@
-import { Body, Controller, Post, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import { AuthService } from './auth.service.js';
 import type { UserRegistry } from './auth.service.js';
 import type { Request } from 'express';
+import { SessionAuthGuard } from './session-auth.guard.js';
 
 @Controller('auth')
 export class AuthController {
@@ -14,6 +23,7 @@ export class AuthController {
   ) {
     return await this.authService.register(data);
   }
+
   @Post('/login')
   async loginUser(
     @Body() data: { login: string; password: string },
@@ -22,5 +32,22 @@ export class AuthController {
     const res = await this.authService.login(data.login, data.password);
     request.session.userId = res.id;
     return res;
+  }
+
+  @Post('/logout')
+  @HttpCode(204)
+  async logout(@Req() request: Request) {
+    return new Promise<void>((resolve, reject) => {
+      request.session.destroy((err) => {
+        if (err) reject(err);
+        else resolve();
+      });
+    });
+  }
+
+  @UseGuards(SessionAuthGuard)
+  @Get('/me')
+  async authMe(@Req() request: Request) {
+    return await this.authService.getUserById(request.session.userId!);
   }
 }
