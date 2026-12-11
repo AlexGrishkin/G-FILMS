@@ -26,14 +26,19 @@ export class FilmsController {
   constructor(private readonly filmsService: FilmsService) {}
 
   @Get()
-  async getFilms(): Promise<FilmItem[]> {
-    return await this.filmsService.getFilms();
+  @UseGuards(SessionAuthGuard)
+  async getFilms(@Req() request: Request): Promise<FilmItem[]> {
+    return await this.filmsService.getFilms(request.session.userId!);
   }
 
   // динамический параметр маршрута
   @Get(':id')
-  async getFilm(@Param('id') id: string): Promise<FilmDetail> {
-    return await this.filmsService.getDetailFilm(id);
+  @UseGuards(SessionAuthGuard)
+  async getFilm(
+    @Param('id') id: string,
+    @Req() request: Request,
+  ): Promise<FilmDetail> {
+    return await this.filmsService.getDetailFilm(id, request.session.userId!);
   }
 
   // Для картинки обычный JSON не подходит. Файл отправляют в формате multipart/form-data:
@@ -56,39 +61,59 @@ export class FilmsController {
     return this.filmsService.createFilm(body, request.session.userId!, file);
   }
   @Delete(':id')
+  @UseGuards(SessionAuthGuard)
   @HttpCode(204)
-  async deleteFilm(@Param('id') id: string) {
-    await this.filmsService.deleteFilm(id);
+  async deleteFilm(@Param('id') id: string, @Req() request: Request) {
+    await this.filmsService.deleteFilm(id, request.session.userId!);
   }
   @Patch(':id')
+  @UseGuards(SessionAuthGuard)
   // poster это поле в форме из которого будем читать картинку
   @UseInterceptors(FileInterceptor('poster'))
   async updateFilm(
     @Param('id') id: string,
     @Body() body: UploadData,
+    @Req() request: Request,
     @UploadedFile() file?: Express.Multer.File,
   ) {
-    return await this.filmsService.updateFilm(id, body, file);
+    return await this.filmsService.updateFilm(
+      id,
+      body,
+      request.session.userId!,
+      file,
+    );
   }
   // Кадры — вложенная коллекция фильма, не сам фильм.
   // Поэтому не POST /films/:id (это адрес фильма: PATCH/DELETE),
   // а POST /films/:id/images — «добавить картинки к фильму :id».
   // 'images' в FilesInterceptor — имя поля в FormData, должно совпадать с фронтом.
   @Post(':id/images')
+  @UseGuards(SessionAuthGuard)
   // images это поле в форме из которого будем читать картинки
   @UseInterceptors(FilesInterceptor('images'))
   async uploadFrames(
     @Param('id') id: string,
     @UploadedFiles() files: Express.Multer.File[],
+    @Req() request: Request,
   ) {
-    return await this.filmsService.uploadFilmFrames(id, files);
+    return await this.filmsService.uploadFilmFrames(
+      id,
+      files,
+      request.session.userId!,
+    );
   }
   @Delete(':id/images/:frameId')
+  @UseGuards(SessionAuthGuard)
   @HttpCode(204)
   async deleteFilmFrame(
     @Param('id') id: string,
     @Param('frameId') frameId: string,
+    @Req() request: Request,
   ) {
-    await this.filmsService.deleteFilmFrame(id, frameId);
+    await this.filmsService.deleteFilmFrame(
+      id,
+      frameId,
+      request.session.userId!,
+    );
   }
 }

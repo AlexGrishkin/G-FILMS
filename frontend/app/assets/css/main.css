@@ -42,6 +42,15 @@
   --ui-primary: var(--color-accent);
 }
 
+html {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* старый Edge */
+}
+
+html::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, новый Edge */
+}
+
 body {
   min-height: 100vh;
   min-height: 100dvh;
@@ -50,11 +59,31 @@ body {
     var(--color-paper-deep);
 }
 
+/* Chrome/Safari красят autofill в белый — оставляем тёмную тему */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+select:-webkit-autofill,
+select:-webkit-autofill:hover,
+select:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--color-ink);
+  caret-color: var(--color-ink);
+  box-shadow: 0 0 0 1000px var(--ui-bg-elevated, #232831) inset;
+  transition: background-color 99999s ease-out;
+}
+
 .font-display {
   font-family: var(--font-sans);
 }
 
 .film-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 2.75rem;
   background: var(--color-accent);
   color: #141a0c;

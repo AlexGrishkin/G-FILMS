@@ -39,17 +39,18 @@ export class FilmsService {
     });
   }
 
-  async getFilms(): Promise<FilmItem[]> {
+  async getFilms(userId: number): Promise<FilmItem[]> {
     // можно алиасы указывать если не нравятся названия в БД
     const res = await this.pool.query(
-      'SELECT id, name, description, release_year AS "releaseYear", poster_url AS "posterUrl" FROM films',
+      'SELECT id, name, description, release_year AS "releaseYear", poster_url AS "posterUrl" FROM films WHERE user_id = $1',
+      [userId],
     );
     return res.rows;
   }
-  async getFilm(id: string): Promise<FilmItem> {
+  async getFilm(id: string, userId: number): Promise<FilmItem> {
     const film = await this.pool.query(
-      'SELECT id, name, description, release_year AS "releaseYear", poster_url AS "posterUrl" FROM films WHERE id = $1',
-      [Number(id)],
+      'SELECT id, name, description, release_year AS "releaseYear", poster_url AS "posterUrl" FROM films WHERE id = $1 AND user_id = $2',
+      [Number(id), userId],
     );
 
     if (!film.rows.length) throw new NotFoundException('Ничего не найдено');
@@ -65,8 +66,8 @@ export class FilmsService {
 
     return frames.rows;
   }
-  async getDetailFilm(id: string): Promise<FilmDetail> {
-    const baseFilmData = await this.getFilm(id);
+  async getDetailFilm(id: string, userId: number): Promise<FilmDetail> {
+    const baseFilmData = await this.getFilm(id, userId);
     const filmFrames = await this.getFilmFrames(id);
 
     return {
@@ -95,8 +96,8 @@ export class FilmsService {
 
     return film.rows[0];
   }
-  async deleteFilm(id: string): Promise<void> {
-    const film = await this.getFilm(id);
+  async deleteFilm(id: string, userId: number): Promise<void> {
+    const film = await this.getFilm(id, userId);
     const frames = await this.getFilmFrames(id);
 
     if (frames.length) {
@@ -114,11 +115,18 @@ export class FilmsService {
       await this.storage.deletePoster(film.posterUrl);
     }
 
-    await this.pool.query('DELETE FROM films WHERE id = $1', [film.id]);
+    await this.pool.query('DELETE FROM films WHERE id = $1 AND user_id = $2', [
+      film.id,
+      userId,
+    ]);
   }
 
-  async deleteFilmFrame(filmId: string, frameId: string): Promise<void> {
-    await this.getFilm(filmId);
+  async deleteFilmFrame(
+    filmId: string,
+    frameId: string,
+    userId: number,
+  ): Promise<void> {
+    await this.getFilm(filmId, userId);
 
     const frame = await this.pool.query(
       'SELECT id, image_url AS "imageUrl" FROM film_images WHERE id = $1 AND film_id = $2',
@@ -134,9 +142,10 @@ export class FilmsService {
   async updateFilm(
     id: string,
     body: UploadData,
+    userId: number,
     file?: Express.Multer.File,
   ): Promise<FilmItem> {
-    const currentFilmData = await this.getFilm(id);
+    const currentFilmData = await this.getFilm(id, userId);
 
     let filmPosterUrl = currentFilmData.posterUrl;
 
@@ -152,8 +161,15 @@ export class FilmsService {
     }
 
     const updatedFilm = await this.pool.query(
-      'UPDATE films SET name = $1, description = $2, release_year = $3, poster_url = $4 WHERE id = $5 RETURNING id, name, description, release_year AS "releaseYear", poster_url AS "posterUrl"',
-      [body.name, body.description, body.releaseYear, filmPosterUrl, id],
+      'UPDATE films SET name = $1, description = $2, release_year = $3, poster_url = $4 WHERE id = $5 AND user_id = $6 RETURNING id, name, description, release_year AS "releaseYear", poster_url AS "posterUrl"',
+      [
+        body.name,
+        body.description,
+        body.releaseYear,
+        filmPosterUrl,
+        id,
+        userId,
+      ],
     );
 
     return updatedFilm.rows[0];
@@ -161,6 +177,7 @@ export class FilmsService {
   async uploadFilmFrames(
     filmId: string,
     files: Express.Multer.File[],
+    userId: number,
   ): Promise<FilmFrame[]> {
     const uploadFile = async (file: Express.Multer.File) => {
       return file
@@ -173,7 +190,7 @@ export class FilmsService {
         : null;
     };
 
-    await this.getFilm(filmId);
+    await this.getFilm(filmId, userId);
 
     const framesResults = await Promise.allSettled(
       files.map((file) => {
