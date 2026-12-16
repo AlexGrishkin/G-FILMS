@@ -7,11 +7,33 @@
         class="relative aspect-video overflow-hidden rounded-t-2xl bg-linear-to-br from-[#252e25] to-[var(--color-paper-deep)] sm:absolute sm:inset-0 sm:aspect-auto sm:rounded-2xl"
         aria-hidden="true"
       >
+        <UCarousel
+          v-if="(film?.frames?.length ?? 0) > 1"
+          v-slot="{ item }"
+          :items="film?.frames ?? []"
+          :autoplay="{ delay: 5500, stopOnInteraction: false }"
+          :watch-drag="false"
+          loop
+          fade
+          class="pointer-events-none absolute inset-0 motion-reduce:hidden"
+          :ui="{
+            viewport: 'h-full',
+            container: 'h-full ms-0',
+            item: 'h-full ps-0',
+          }"
+        >
+          <NuxtImg
+            :src="item.imageUrl"
+            alt=""
+            class="h-full w-full object-contain"
+          />
+        </UCarousel>
         <NuxtImg
           v-if="film?.frames?.[0]?.imageUrl"
           :src="film.frames[0].imageUrl"
           alt=""
-          class="absolute inset-0 h-full w-full object-cover"
+          class="absolute inset-0 h-full w-full object-contain"
+          :class="{ 'motion-safe:hidden': film.frames.length > 1 }"
         />
         <div
           class="absolute inset-0 bg-linear-to-t from-black/75 to-transparent sm:bg-linear-to-r sm:from-black/95 sm:via-black/55"
@@ -19,7 +41,7 @@
       </div>
 
       <div
-        class="relative grid gap-5 p-4 sm:min-h-96 sm:grid-cols-[minmax(0,1fr)_clamp(8rem,20vw,14rem)] sm:items-end sm:gap-8 sm:p-8 lg:p-10"
+        class="relative grid gap-5 p-4 sm:aspect-video sm:grid-cols-[minmax(0,1fr)_clamp(8rem,20vw,14rem)] sm:items-end sm:gap-8 sm:p-8 lg:p-10"
       >
         <div class="min-w-0">
           <UButton
@@ -84,7 +106,7 @@
         {{ film.description }}
       </p>
       <p v-else class="mt-3 text-sm text-[var(--color-ink-soft)]">
-        Описание пока не заполнено — его можно добавить в редактировании.
+        Описание пока не заполнено — его можно добавить позднее.
       </p>
     </section>
 

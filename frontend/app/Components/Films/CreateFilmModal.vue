@@ -45,7 +45,15 @@
           label="Постер"
           description="PNG, JPG"
           accept="image/*"
-          class="w-full min-h-44"
+          position="outside"
+          class="w-full gap-3"
+          :ui="{
+            base: 'min-h-28',
+            files: 'w-full',
+            file: 'relative inset-auto flex h-56 w-full items-center justify-center rounded-xl border border-[var(--color-line)] bg-[var(--color-paper-deep)] p-3',
+            fileLeadingAvatar: 'h-full w-full rounded-none bg-transparent [&_img]:object-contain',
+            fileTrailingButton: 'top-2 end-2 size-8 justify-center',
+          }"
         />
         <div class="flex justify-end gap-2 pt-2">
           <UButton

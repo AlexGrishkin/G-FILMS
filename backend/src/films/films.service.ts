@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Pool } from 'pg';
 import { StorageService } from '../storage/storage.service.js';
@@ -81,6 +85,10 @@ export class FilmsService {
     userId: number,
     file?: Express.Multer.File,
   ): Promise<FilmItem> {
+    const normalizeFilmName = body?.name?.trim();
+    const hasFilmName = normalizeFilmName?.length;
+    if (!hasFilmName)
+      throw new BadRequestException('Название фильма обязательно');
     const imageUrl = file
       ? await this.storage.uploadPoster(
           file.buffer,
@@ -91,7 +99,13 @@ export class FilmsService {
 
     const film = await this.pool.query(
       'INSERT INTO films (name, description, release_year, poster_url, user_id) VALUES ($1, $2, $3, $4, $5) RETURNING id, name, description, release_year AS "releaseYear", poster_url AS "posterUrl"',
-      [body.name, body?.description, body?.releaseYear, imageUrl, userId],
+      [
+        normalizeFilmName,
+        body?.description,
+        body?.releaseYear,
+        imageUrl,
+        userId,
+      ],
     );
 
     return film.rows[0];
@@ -145,6 +159,10 @@ export class FilmsService {
     userId: number,
     file?: Express.Multer.File,
   ): Promise<FilmItem> {
+    const normalizeFilmName = body?.name?.trim();
+    const hasFilmName = normalizeFilmName?.length;
+    if (!hasFilmName)
+      throw new BadRequestException('Название фильма обязательно');
     const currentFilmData = await this.getFilm(id, userId);
 
     let filmPosterUrl = currentFilmData.posterUrl;
@@ -163,7 +181,7 @@ export class FilmsService {
     const updatedFilm = await this.pool.query(
       'UPDATE films SET name = $1, description = $2, release_year = $3, poster_url = $4 WHERE id = $5 AND user_id = $6 RETURNING id, name, description, release_year AS "releaseYear", poster_url AS "posterUrl"',
       [
-        body.name,
+        normalizeFilmName,
         body.description,
         body.releaseYear,
         filmPosterUrl,

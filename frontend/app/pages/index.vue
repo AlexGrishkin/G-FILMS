@@ -24,7 +24,7 @@
 
     <section
       v-else
-      class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,8rem),1fr))] gap-3 sm:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] sm:gap-5 xl:grid-cols-5"
+      class="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] sm:gap-5 xl:grid-cols-5"
     >
       <FilmCard
         v-for="item in data"
