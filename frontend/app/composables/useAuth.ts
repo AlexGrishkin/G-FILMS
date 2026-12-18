@@ -31,7 +31,7 @@ export function useAuth() {
       body: payload,
     });
     // после регистрации сессии ещё нет — сразу логиним
-    return login({ login: payload.email, password: payload.password });
+    return login({ email: payload.email, password: payload.password });
   };
 
   const logout = async () => {

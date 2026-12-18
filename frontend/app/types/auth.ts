@@ -2,10 +2,11 @@ export type AuthUser = {
   id: number;
   username: string;
   email: string;
+  avatarUrl: string;
 };
 
 export type LoginPayload = {
-  login: string;
+  email: string;
   password: string;
 };
 

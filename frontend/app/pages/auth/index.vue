@@ -13,13 +13,13 @@
         autocomplete="off"
         @submit.prevent="onSubmit"
       >
-        <UFormField label="Логин или email" :ui="{ label: 'font-semibold' }">
+        <UFormField label="Email" :ui="{ label: 'font-semibold' }">
           <UInput
-            v-model="form.login"
-            type="text"
-            name="login"
+            v-model="form.email"
+            type="email"
+            name="email"
             autocomplete="off"
-            placeholder="username или email"
+            placeholder="Email"
             class="w-full"
             size="lg"
             :disabled="pending"
@@ -79,21 +79,21 @@ const pending = ref(false);
 const errorMessage = ref('');
 
 const form = reactive({
-  login: '',
+  email: '',
   password: '',
 });
 
 const onSubmit = async () => {
   errorMessage.value = '';
-  if (!form.login.trim() || !form.password) {
-    errorMessage.value = 'Введите логин и пароль';
+  if (!form.email.trim() || !form.password) {
+    errorMessage.value = 'Введите почту и пароль';
     return;
   }
 
   pending.value = true;
   try {
     await login({
-      login: form.login.trim(),
+      email: form.email.trim(),
       password: form.password,
     });
     await navigateTo('/');

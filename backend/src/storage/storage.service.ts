@@ -81,6 +81,18 @@ export class StorageService {
 
     return await this.uploadImage(body, contentType, imageKey);
   }
+
+  async uploadUserAvatar(
+    body: Buffer,
+    contentType: string,
+    originalName: string,
+    userId: string,
+  ): Promise<string> {
+    const extension = extname(originalName);
+    const imageKey = `users/${userId}/${randomUUID()}${extension}`;
+    return await this.uploadImage(body, contentType, imageKey);
+  }
+
   private getObjectKeyFromUrl(fileUrl: string): string {
     const endpoint = this.config.getOrThrow('S3_ENDPOINT');
     const port = this.config.getOrThrow('S3_PORT');
@@ -110,6 +122,10 @@ export class StorageService {
   }
 
   async deleteFrame(imageUrl: string): Promise<void> {
+    await this.deleteByKey(this.getObjectKeyFromUrl(imageUrl));
+  }
+
+  async deleteUserAvatar(imageUrl: string): Promise<void> {
     await this.deleteByKey(this.getObjectKeyFromUrl(imageUrl));
   }
 }

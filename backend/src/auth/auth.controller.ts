@@ -26,10 +26,10 @@ export class AuthController {
 
   @Post('/login')
   async loginUser(
-    @Body() data: { login: string; password: string },
+    @Body() data: { email: string; password: string },
     @Req() request: Request,
   ) {
-    const res = await this.authService.login(data.login, data.password);
+    const res = await this.authService.login(data.email, data.password);
     request.session.userId = res.id;
     return res;
   }
@@ -49,5 +49,18 @@ export class AuthController {
   @Get('/me')
   async authMe(@Req() request: Request) {
     return await this.authService.getUserById(request.session.userId!);
+  }
+
+  @UseGuards(SessionAuthGuard)
+  @Post('/password')
+  async updatePassword(
+    @Req() request: Request,
+    @Body() data: { oldPassword: string; newPassword: string },
+  ) {
+    return await this.authService.updatePassword(
+      request.session.userId!,
+      data.oldPassword,
+      data.newPassword,
+    );
   }
 }
