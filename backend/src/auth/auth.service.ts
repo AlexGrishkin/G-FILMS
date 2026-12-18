@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -194,5 +195,29 @@ export class AuthService {
     );
 
     return updatedAvatar.rows[0];
+  }
+  async updateUserName(
+    userId: number,
+    newUsername: string,
+  ): Promise<Record<'username', string>> {
+    const normalizeNewUserName = newUsername?.trim();
+    if (!normalizeNewUserName) {
+      throw new BadRequestException('Имя пользователя обязательно');
+    }
+
+    const findUser = await this.pool.query(
+      'SELECT id FROM users WHERE id = $1 ',
+      [userId],
+    );
+
+    if (!findUser.rows.length)
+      throw new NotFoundException('Указанный пользователь не найден');
+
+    const updatedUserName = await this.pool.query(
+      'UPDATE users SET username = $1 WHERE id = $2 RETURNING username',
+      [normalizeNewUserName, userId],
+    );
+
+    return updatedUserName.rows[0];
   }
 }

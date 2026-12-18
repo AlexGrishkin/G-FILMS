@@ -40,10 +40,14 @@
             to="/profile"
             color="neutral"
             variant="ghost"
-            icon="i-lucide-user-round"
             :aria-label="'Профиль: ' + user.username"
-            class="size-11 min-w-0 justify-center sm:h-11 sm:w-auto"
+            class="h-11 min-w-0 justify-center gap-2 px-2 sm:px-3"
           >
+            <UserAvatar
+              :src="user.avatarUrl"
+              :name="user.username"
+              size="sm"
+            />
             <span class="hidden max-w-36 truncate sm:inline">{{ user.username }}</span>
           </UButton>
           <UButton
@@ -93,17 +97,39 @@
         />
 
         <template #body="{ close }">
-          <nav aria-label="Основное меню" class="grid gap-2 [&>a]:min-h-12 [&>a]:rounded-xl [&>a]:px-3 [&>a]:text-base">
-            <template v-if="user">
-              <UButton to="/" color="neutral" variant="ghost" icon="i-lucide-layout-grid" label="Каталог" class="min-h-11" @click="close" />
-              <UButton to="/profile" color="neutral" variant="ghost" icon="i-lucide-user-round" label="Профиль" class="min-h-11" @click="close" />
-              <UButton color="error" variant="ghost" icon="i-lucide-log-out" label="Выйти" class="mt-2 min-h-12 rounded-xl px-3 text-base" :loading="logoutPending" @click="onLogout().then(close)" />
-            </template>
-            <template v-else>
-              <UButton to="/auth" color="neutral" variant="ghost" icon="i-lucide-log-in" label="Войти" class="min-h-11" @click="close" />
-              <UButton to="/register" color="primary" variant="ghost" icon="i-lucide-user-plus" label="Регистрация" class="min-h-11" @click="close" />
-            </template>
-          </nav>
+          <div class="flex flex-col gap-4">
+            <NuxtLink
+              v-if="user"
+              to="/profile"
+              class="flex items-center gap-3 rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-deep)]/70 px-3 py-3"
+              @click="close"
+            >
+              <UserAvatar
+                :src="user.avatarUrl"
+                :name="user.username"
+                size="md"
+              />
+              <span class="min-w-0">
+                <span class="block truncate text-base font-extrabold text-[var(--color-ink)]">
+                  {{ user.username }}
+                </span>
+                <span class="mt-0.5 block truncate text-sm text-[var(--color-ink-soft)]">
+                  {{ user.email }}
+                </span>
+              </span>
+            </NuxtLink>
+
+            <nav aria-label="Основное меню" class="grid gap-2 [&>a]:min-h-12 [&>a]:rounded-xl [&>a]:px-3 [&>a]:text-base">
+              <template v-if="user">
+                <UButton to="/" color="neutral" variant="ghost" icon="i-lucide-layout-grid" label="Каталог" class="min-h-11" @click="close" />
+                <UButton color="error" variant="ghost" icon="i-lucide-log-out" label="Выйти" class="mt-2 min-h-12 rounded-xl px-3 text-base" :loading="logoutPending" @click="onLogout().then(close)" />
+              </template>
+              <template v-else>
+                <UButton to="/auth" color="neutral" variant="ghost" icon="i-lucide-log-in" label="Войти" class="min-h-11" @click="close" />
+                <UButton to="/register" color="primary" variant="ghost" icon="i-lucide-user-plus" label="Регистрация" class="min-h-11" @click="close" />
+              </template>
+            </nav>
+          </div>
         </template>
       </USlideover>
     </div>
@@ -111,6 +137,7 @@
 </template>
 
 <script setup lang="ts">
+import UserAvatar from '~/Components/Profile/UserAvatar.vue';
 import { useAuth } from '~/composables/useAuth';
 
 const { user, ready, fetchMe, logout } = useAuth();
