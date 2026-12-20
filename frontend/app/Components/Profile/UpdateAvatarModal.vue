@@ -101,7 +101,7 @@ const updateUserAvatar = async () => {
     const form = new FormData();
     form.append('avatar', croppedFile);
 
-    await fetchClient('/auth/update-avatar', {
+    await fetchClient('/profile/update-avatar', {
       method: 'PATCH',
       body: form,
     });

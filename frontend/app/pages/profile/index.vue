@@ -223,7 +223,7 @@ const saveUsername = async () => {
   namePending.value = true;
   nameError.value = '';
   try {
-    await fetchClient('/auth/update-username', {
+    await fetchClient('/profile/update-username', {
       method: 'PATCH',
       body: { username },
     });
@@ -239,7 +239,7 @@ const saveUsername = async () => {
 const deleteAvatar = async () => {
   deletePending.value = true;
   try {
-    await fetchClient('/auth/delete-avatar', {
+    await fetchClient('/profile/delete-avatar', {
       method: 'DELETE',
     });
     await fetchMe();

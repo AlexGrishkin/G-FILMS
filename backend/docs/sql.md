@@ -88,3 +88,27 @@ release_year TEXT
 Нажми Ctrl+C, чтобы сбросить незакрытый ввод (приглашение снова станет g_films=#).
 Вставь CREATE TABLE целиком и с точкой с запятой в конце:
 
+Когда появится g_films=#, выполни:
+посмотреть что в таблице
+SELECT * FROM users;
+
+\d genres
+Проверить структуру таблицы
+
+Можно и так, и так. Для новой таблицы проще сразу при создании: ограничение появится вместе с колонками, и пустая таблица сразу не примет повтор пары.
+
+Прямо в CREATE TABLE уникальность пары пишут отдельной строкой после колонок, например:
+
+UNIQUE (user_id, genre_id)
+Если таблица уже создана без этого правила, его добавляют второй командой:
+
+ALTER TABLE users_genres
+ADD UNIQUE (user_id, genre_id);
+ALTER TABLE меняет уже существующую таблицу. ADD UNIQUE вешает запрет на повтор пары. Если в таблице уже есть две одинаковые пары, такая команда не выполнится, пока дубли не уберёшь. Пока таблица новая и пустая, оба пути безопасны.
+
+CREATE TABLE users_genres (
+id SERIAL PRIMARY KEY,
+user_id INTEGER NOT NULL REFERENCES users(id),
+genre_id INTEGER NOT NULL REFERENCES genres(id),
+UNIQUE (user_id, genre_id)
+);
