@@ -137,7 +137,7 @@
 </template>
 
 <script setup lang="ts">
-import UserAvatar from '~/Components/Profile/UserAvatar.vue';
+import UserAvatar from '~/components/Profile/UserAvatar.vue';
 import { useAuth } from '~/composables/useAuth';
 
 const { user, ready, fetchMe, logout } = useAuth();

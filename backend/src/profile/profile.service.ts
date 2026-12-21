@@ -46,7 +46,7 @@ export class ProfileService {
   // Pick сам по себе формирует тип объекта
   // Promise<Pick<Profile, 'aboutMe'>>
   // TypeScript раскрывает Pick в:
-  // Promise<{ aboutMe: string }>
+  // Promise<{ aboutMe: string | null }>
   async updateUserAvatar(
     userId: number,
     file: Express.Multer.File,
@@ -132,6 +132,59 @@ export class ProfileService {
     userId: number,
     aboutText: string,
   ): Promise<Pick<Profile, 'aboutMe'>> {
-    return { aboutMe: '123' };
+    if (!aboutText) throw new BadRequestException('Описание обязательно');
+
+    const findUser = await this.pool.query(
+      'SELECT id FROM users WHERE id = $1 ',
+      [userId],
+    );
+
+    if (!findUser.rows.length)
+      throw new NotFoundException('Указанный пользователь не найден');
+
+    const normalizeAbout = aboutText?.trim();
+    const textRecording = normalizeAbout?.length ? normalizeAbout : null;
+
+    const updatedAbout = await this.pool.query(
+      'UPDATE users SET about_me = $1 WHERE id = $2 RETURNING about_me AS "aboutMe"',
+      [textRecording, userId],
+    );
+    return updatedAbout.rows[0];
+  }
+
+  async updateUserGenres(
+    userId: number,
+    genreIds: number[],
+  ): Promise<UserGenre[]> {
+    if (!genreIds?.length)
+      throw new BadRequestException('Список жанров обязателен');
+
+    const findUser = await this.pool.query<{ id: number }>(
+      'SELECT id FROM users WHERE id = $1 ',
+      [userId],
+    );
+
+    if (!findUser.rows.length)
+      throw new NotFoundException('Указанный пользователь не найден');
+
+    const alreadyAdded = await this.pool.query<{ genre_id: number }>(
+      'SELECT genre_id FROM users_genres WHERE user_id = $1 AND genre_id = ANY($2)',
+      [userId, genreIds],
+    );
+
+    if (alreadyAdded.rows.length)
+      throw new BadRequestException('Жанр уже добавлен');
+
+    const recordGenres = await Promise.all<UserGenre>(
+      genreIds.map(async (genreId) => {
+        const res = await this.pool.query<UserGenre>(
+          'INSERT INTO users_genres (user_id, genre_id) values ($1, $2) RETURNING id, user_id AS "userId", genre_id AS "genreId"',
+          [userId, genreId],
+        );
+        return res.rows[0];
+      }),
+    );
+
+    return recordGenres;
   }
 }

@@ -122,9 +122,7 @@
               {{ user?.email }}
             </p>
 
-            <div
-              class="mt-4 flex w-full flex-col gap-2 sm:hidden"
-            >
+            <div class="mt-4 flex w-full flex-col gap-2 sm:hidden">
               <UButton
                 color="primary"
                 variant="soft"
@@ -148,16 +146,22 @@
         </div>
 
         <section class="mt-8 border-t border-[var(--color-line)] pt-6">
-          <h2 class="text-sm font-semibold uppercase tracking-wide text-[var(--color-ink-soft)]">
+          <h2
+            class="text-sm font-semibold uppercase tracking-wide text-[var(--color-ink-soft)]"
+          >
             Обо мне
           </h2>
-          <p class="mt-3 text-sm leading-relaxed text-[var(--color-ink-soft)] sm:text-base">
+          <p
+            class="mt-3 text-sm leading-relaxed text-[var(--color-ink-soft)] sm:text-base"
+          >
             Пока нет описания
           </p>
         </section>
 
         <section class="mt-6 border-t border-[var(--color-line)] pt-6">
-          <h2 class="text-sm font-semibold uppercase tracking-wide text-[var(--color-ink-soft)]">
+          <h2
+            class="text-sm font-semibold uppercase tracking-wide text-[var(--color-ink-soft)]"
+          >
             Любимые жанры
           </h2>
           <ul class="mt-3 flex flex-wrap gap-2">
@@ -172,6 +176,21 @@
         </section>
       </div>
     </section>
+    <UModal>
+      <UButton>Открыть</UButton>
+      <template #body>
+        <ul v-if="genres && genres?.length" class="mt-3 flex flex-wrap gap-2">
+          <li
+            v-for="genre in genres"
+            :key="genre.id"
+            class="rounded-full border border-[var(--color-accent)]/35 bg-[var(--color-accent)]/10 px-3 py-1.5 text-sm font-semibold text-[var(--color-accent)]"
+          >
+            {{ genre.genreName }}
+          </li>
+        </ul>
+        <div v-else>Жанры недоступны</div>
+      </template>
+    </UModal>
   </div>
 
   <UpdateAvatarModal
@@ -181,14 +200,20 @@
 </template>
 
 <script setup lang="ts">
-import UserAvatar from '~/Components/Profile/UserAvatar.vue';
-import UpdateAvatarModal from '~/Components/Profile/UpdateAvatarModal.vue';
+import UserAvatar from '~/components/Profile/UserAvatar.vue';
+import UpdateAvatarModal from '~/components/Profile/UpdateAvatarModal.vue';
 import { useAuth } from '~/composables/useAuth';
 import { fetchClient } from '~/composables/useFetchClient';
 
 definePageMeta({
   middleware: 'auth',
 });
+
+interface Genres {
+  id: number;
+  genreName: string;
+  imageUrl: string | null;
+}
 
 const { user, fetchMe } = useAuth();
 
@@ -249,4 +274,15 @@ const deleteAvatar = async () => {
     deletePending.value = false;
   }
 };
+
+const { data: genres } = await useAsyncData<Genres[] | undefined>(
+  'genres',
+  async () => {
+    try {
+      return await fetchClient<Genres[]>('/genres');
+    } catch (error) {
+      console.error(error);
+    }
+  },
+);
 </script>

@@ -41,8 +41,8 @@
 </template>
 
 <script setup lang="ts">
-import FilmCard from '~/Components/Common/FilmCard.vue';
-import CreateFilmModal from '~/Components/Films/CreateFilmModal.vue';
+import FilmCard from '~/components/Common/FilmCard.vue';
+import CreateFilmModal from '~/components/Films/CreateFilmModal.vue';
 import { fetchClient } from '~/composables/useFetchClient';
 import type { FilmItem } from '~/types/film';
 

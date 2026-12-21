@@ -50,4 +50,16 @@ export class ProfileController {
       data.username,
     );
   }
+
+  @UseGuards(SessionAuthGuard)
+  @Patch('/update-about')
+  async updateUserAbout(
+    @Req() request: Request,
+    @Body() data: { aboutText: string },
+  ) {
+    return await this.profileService.updateUserAbout(
+      request.session.userId!,
+      data.aboutText,
+    );
+  }
 }

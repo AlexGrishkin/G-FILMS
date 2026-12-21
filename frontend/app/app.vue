@@ -12,5 +12,5 @@
 </template>
 
 <script setup lang="ts">
-import AppHeader from '~/Components/Layout/AppHeader.vue';
+import AppHeader from '~/components/Layout/AppHeader.vue';
 </script>

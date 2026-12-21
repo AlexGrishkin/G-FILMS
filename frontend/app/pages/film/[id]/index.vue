@@ -130,9 +130,9 @@
 </template>
 
 <script setup lang="ts">
-import EditFilmModal from '~/Components/Films/EditFilmModal.vue';
-import UploadFramesModal from '~/Components/Films/UploadFramesModal.vue';
-import FilmFramesSection from '~/Components/Films/FilmFramesSection.vue';
+import EditFilmModal from '~/components/Films/EditFilmModal.vue';
+import UploadFramesModal from '~/components/Films/UploadFramesModal.vue';
+import FilmFramesSection from '~/components/Films/FilmFramesSection.vue';
 import { fetchClient } from '~/composables/useFetchClient';
 import type { FilmItem } from '~/types/film';
 
