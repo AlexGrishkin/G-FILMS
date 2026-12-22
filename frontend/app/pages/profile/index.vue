@@ -58,7 +58,6 @@
 
           <div class="min-w-0 flex-1 text-center sm:text-left">
             <div
-              v-if="!isEditingName"
               class="flex items-center justify-center gap-3 sm:justify-start"
             >
               <h1
@@ -68,9 +67,9 @@
               </h1>
               <button
                 type="button"
-                class="inline-flex size-8 shrink-0 translate-y-px items-center justify-center rounded-md text-[var(--color-ink)] hover:bg-white/10"
+                class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-[var(--color-ink)] hover:bg-white/10"
                 aria-label="Изменить имя"
-                @click="startEditName"
+                @click="isOpenUpdateUsernameModal = true"
               >
                 <UIcon
                   name="i-lucide-pencil"
@@ -79,45 +78,6 @@
                 />
               </button>
             </div>
-            <form
-              v-else
-              class="flex w-full flex-col gap-2"
-              @submit.prevent="saveUsername"
-            >
-              <UInput
-                v-model="nameDraft"
-                type="text"
-                name="username"
-                autocomplete="off"
-                placeholder="Имя пользователя"
-                class="w-full"
-                size="lg"
-                :disabled="namePending"
-              />
-              <p v-if="nameError" class="text-sm text-[var(--color-danger)]">
-                {{ nameError }}
-              </p>
-              <div
-                class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-start"
-              >
-                <UButton
-                  type="button"
-                  color="neutral"
-                  variant="ghost"
-                  label="Отмена"
-                  class="min-h-11 w-full justify-center sm:w-auto"
-                  :disabled="namePending"
-                  @click="cancelEditName"
-                />
-                <UButton
-                  type="submit"
-                  label="Сохранить"
-                  class="film-action min-h-11 w-full justify-center sm:w-auto"
-                  :loading="namePending"
-                  :disabled="namePending"
-                />
-              </div>
-            </form>
             <p class="mt-1 break-all text-sm text-[var(--color-ink-soft)]">
               {{ user?.email }}
             </p>
@@ -197,11 +157,18 @@
     v-model:open="isOpenUpdateAvatarModal"
     @success="fetchMe"
   />
+
+  <UpdateUsernameModal
+    v-model:open="isOpenUpdateUsernameModal"
+    :username="user?.username ?? ''"
+    @success="fetchMe"
+  />
 </template>
 
 <script setup lang="ts">
 import UserAvatar from '~/components/Profile/UserAvatar.vue';
 import UpdateAvatarModal from '~/components/Profile/UpdateAvatarModal.vue';
+import UpdateUsernameModal from '~/components/Profile/UpdateUsernameModal.vue';
 import { useAuth } from '~/composables/useAuth';
 import { fetchClient } from '~/composables/useFetchClient';
 
@@ -220,46 +187,8 @@ const { user, fetchMe } = useAuth();
 const favoriteGenres = ['Боевики', 'Триллеры'];
 
 const isOpenUpdateAvatarModal = ref(false);
+const isOpenUpdateUsernameModal = ref(false);
 const deletePending = ref(false);
-
-const isEditingName = ref(false);
-const nameDraft = ref('');
-const namePending = ref(false);
-const nameError = ref('');
-
-const startEditName = () => {
-  nameDraft.value = user.value?.username ?? '';
-  nameError.value = '';
-  isEditingName.value = true;
-};
-
-const cancelEditName = () => {
-  isEditingName.value = false;
-  nameError.value = '';
-};
-
-const saveUsername = async () => {
-  const username = nameDraft.value.trim();
-  if (!username) {
-    nameError.value = 'Имя пользователя обязательно';
-    return;
-  }
-
-  namePending.value = true;
-  nameError.value = '';
-  try {
-    await fetchClient('/profile/update-username', {
-      method: 'PATCH',
-      body: { username },
-    });
-    await fetchMe();
-    isEditingName.value = false;
-  } catch (error: any) {
-    nameError.value = error?.message || 'Не удалось сохранить имя';
-  } finally {
-    namePending.value = false;
-  }
-};
 
 const deleteAvatar = async () => {
   deletePending.value = true;

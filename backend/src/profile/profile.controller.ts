@@ -4,6 +4,7 @@ import {
   Controller,
   Delete,
   Patch,
+  Post,
   Req,
   UploadedFile,
   UseGuards,
@@ -60,6 +61,33 @@ export class ProfileController {
     return await this.profileService.updateUserAbout(
       request.session.userId!,
       data.aboutText,
+    );
+  }
+
+  @UseGuards(SessionAuthGuard)
+  @Post('/update-genres')
+  async updateUserGenres(
+    @Req() request: Request,
+    @Body()
+    data: {
+      genresIds: number[];
+    },
+  ) {
+    return this.profileService.updateUserGenres(
+      request.session.userId!,
+      data.genresIds,
+    );
+  }
+
+  @UseGuards(SessionAuthGuard)
+  @Delete('/delete-genre')
+  async deleteUserGenre(
+    @Req() request: Request,
+    @Body() data: { genreId: number },
+  ) {
+    return await this.profileService.deleteUserGenre(
+      request.session.userId!,
+      data.genreId,
     );
   }
 }

@@ -27,6 +27,15 @@ export interface UserGenre {
   genreId: number;
 }
 
+export interface ProfileGenre {
+  id: number;
+  genreName: string;
+}
+
+export interface FullProfile extends Profile {
+  genres: ProfileGenre[];
+}
+
 @Injectable()
 export class ProfileService {
   private readonly pool: Pool;
@@ -154,10 +163,68 @@ export class ProfileService {
 
   async updateUserGenres(
     userId: number,
-    genreIds: number[],
+    genresIds: number[],
   ): Promise<UserGenre[]> {
-    if (!genreIds?.length)
+    // Пустой список добавлять нечего: метод только добавляет новые жанры.
+    if (!genresIds?.length)
       throw new BadRequestException('Список жанров обязателен');
+
+    // Проверки до connect: пока транзакция не нужна, соединение из пула не занимаем.
+    const findUser = await this.pool.query<{ id: number }>(
+      'SELECT id FROM users WHERE id = $1 ',
+      [userId],
+    );
+
+    if (!findUser.rows.length)
+      throw new NotFoundException('Указанный пользователь не найден');
+
+    // ANY($2) проверяет сразу весь массив genreIds.
+    // Если хотя бы один жанр у пользователя уже есть — весь запрос отклоняем, ничего не вставляем.
+    const alreadyAdded = await this.pool.query<{ genre_id: number }>(
+      'SELECT genre_id FROM users_genres WHERE user_id = $1 AND genre_id = ANY($2)',
+      [userId, genresIds],
+    );
+
+    if (alreadyAdded.rows.length)
+      throw new BadRequestException('Жанр уже добавлен');
+
+    // Берём одно соединение из пула: BEGIN, INSERT и COMMIT должны идти по нему, не через pool.query.
+    const client = await this.pool.connect();
+    const recordGenres: UserGenre[] = [];
+
+    try {
+      // Открываем транзакцию: дальше либо запишутся все жанры, либо ни один.
+      await client.query('BEGIN');
+
+      // По очереди, не через Promise.all: одно соединение выполняет запросы друг за другом.
+      for (const genreId of genresIds) {
+        const record = await client.query(
+          'INSERT INTO users_genres (user_id, genre_id) values ($1, $2) RETURNING id, user_id AS "userId", genre_id AS "genreId"',
+          [userId, genreId],
+        );
+
+        recordGenres.push(record.rows[0]);
+      }
+
+      // Все вставки прошли — сохраняем изменения.
+      await client.query('COMMIT');
+    } catch (error) {
+      // Любая ошибка внутри транзакции: откатываем уже сделанные INSERT.
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      // Возвращаем соединение в пул и после успеха, и после ошибки. Без release пул со временем закончится.
+      client.release();
+    }
+
+    return recordGenres;
+  }
+
+  async deleteUserGenre(
+    userId: number,
+    genreId: number,
+  ): Promise<Record<'message', string>> {
+    if (!genreId) throw new BadRequestException('Указание жанра обязательно');
 
     const findUser = await this.pool.query<{ id: number }>(
       'SELECT id FROM users WHERE id = $1 ',
@@ -167,24 +234,35 @@ export class ProfileService {
     if (!findUser.rows.length)
       throw new NotFoundException('Указанный пользователь не найден');
 
-    const alreadyAdded = await this.pool.query<{ genre_id: number }>(
-      'SELECT genre_id FROM users_genres WHERE user_id = $1 AND genre_id = ANY($2)',
-      [userId, genreIds],
+    const res = await this.pool.query(
+      'DELETE FROM users_genres WHERE user_id = $1 AND genre_id = $2',
+      [userId, genreId],
     );
 
-    if (alreadyAdded.rows.length)
-      throw new BadRequestException('Жанр уже добавлен');
+    if (!res.rowCount) {
+      throw new NotFoundException('Указанный жанр не найден');
+    }
 
-    const recordGenres = await Promise.all<UserGenre>(
-      genreIds.map(async (genreId) => {
-        const res = await this.pool.query<UserGenre>(
-          'INSERT INTO users_genres (user_id, genre_id) values ($1, $2) RETURNING id, user_id AS "userId", genre_id AS "genreId"',
-          [userId, genreId],
-        );
-        return res.rows[0];
-      }),
+    return { message: 'Жанр успешно удален' };
+  }
+
+  async getFullUserData(userId: number): Promise<FullProfile> {
+    const findUser = await this.pool.query<Profile>(
+      'SELECT id, username, email, avatar_url AS "avatarUrl", about_me AS "aboutMe"  FROM users WHERE id = $1 ',
+      [userId],
     );
 
-    return recordGenres;
+    if (!findUser.rows.length)
+      throw new NotFoundException('Указанный пользователь не найден');
+
+    const genres = await this.pool.query<ProfileGenre>(
+      'SELECT genres.id, genres.genre_name AS "genreName" FROM users_genres INNER JOIN genres ON users_genres.genre_id = genres.id WHERE users_genres.user_id = $1',
+      [userId],
+    );
+
+    return {
+      ...findUser.rows[0],
+      genres: genres.rows,
+    };
   }
 }
