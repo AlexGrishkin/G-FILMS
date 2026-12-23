@@ -141,7 +141,8 @@ export class ProfileService {
     userId: number,
     aboutText: string,
   ): Promise<Pick<Profile, 'aboutMe'>> {
-    if (!aboutText) throw new BadRequestException('Описание обязательно');
+    if (aboutText === undefined)
+      throw new BadRequestException('Описание обязательно');
 
     const findUser = await this.pool.query(
       'SELECT id FROM users WHERE id = $1 ',

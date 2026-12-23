@@ -106,62 +106,101 @@
         </div>
 
         <section class="mt-8 border-t border-[var(--color-line)] pt-6">
-          <h2
-            class="text-sm font-semibold uppercase tracking-wide text-[var(--color-ink-soft)]"
-          >
-            Обо мне
-          </h2>
+          <div class="flex items-center gap-2">
+            <h2
+              class="text-lg font-extrabold tracking-tight text-[var(--color-ink)]"
+            >
+              Обо мне
+            </h2>
+            <button
+              type="button"
+              class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-[var(--color-ink-soft)] hover:bg-white/10 hover:text-[var(--color-ink)]"
+              aria-label="Изменить описание"
+              @click="isOpenUpdateAboutModal = true"
+            >
+              <UIcon
+                name="i-lucide-pencil"
+                class="block size-4"
+                aria-hidden="true"
+              />
+            </button>
+          </div>
           <p
-            class="mt-3 text-sm leading-relaxed text-[var(--color-ink-soft)] sm:text-base"
+            class="mt-3 max-w-prose text-sm leading-7 sm:text-[0.95rem]"
+            :class="
+              user?.aboutMe
+                ? 'text-[#c5cbd2]'
+                : 'text-[var(--color-ink-soft)]'
+            "
           >
-            Пока нет описания
+            {{ user?.aboutMe || 'Пока нет описания' }}
           </p>
         </section>
 
-        <section class="mt-6 border-t border-[var(--color-line)] pt-6">
-          <h2
-            class="text-sm font-semibold uppercase tracking-wide text-[var(--color-ink-soft)]"
-          >
-            Любимые жанры
-          </h2>
-          <ul class="mt-3 flex flex-wrap gap-2">
-            <li
-              v-for="genre in favoriteGenres"
-              :key="genre"
-              class="rounded-full border border-[var(--color-accent)]/35 bg-[var(--color-accent)]/10 px-3 py-1.5 text-sm font-semibold text-[var(--color-accent)]"
+        <section class="mt-7 border-t border-[var(--color-line)] pt-6">
+          <div class="flex items-center gap-2">
+            <h2
+              class="text-lg font-extrabold tracking-tight text-[var(--color-ink)]"
             >
-              {{ genre }}
+              Любимые жанры
+            </h2>
+            <button
+              type="button"
+              class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-[var(--color-ink-soft)] hover:bg-white/10 hover:text-[var(--color-ink)]"
+              aria-label="Изменить любимые жанры"
+              @click="isOpenUpdateGenresModal = true"
+            >
+              <UIcon
+                name="i-lucide-pencil"
+                class="block size-4"
+                aria-hidden="true"
+              />
+            </button>
+          </div>
+          <ul
+            v-if="user?.genres && user?.genres?.length"
+            class="mt-3 flex flex-wrap gap-2"
+          >
+            <li
+              v-for="genre in user.genres"
+              :key="genre.id"
+              class="rounded-full border border-[var(--color-accent)]/35 bg-[var(--color-accent)]/10 px-3 py-1.5 text-sm font-medium tracking-tight text-[var(--color-accent)]"
+            >
+              {{ genre.genreName }}
             </li>
           </ul>
+          <p
+            v-else
+            class="mt-2 text-[0.95rem] leading-7 text-[var(--color-ink-soft)] sm:text-base"
+          >
+            Пока нет любимых жанров
+          </p>
         </section>
       </div>
     </section>
-    <UModal>
-      <UButton>Открыть</UButton>
-      <template #body>
-        <ul v-if="genres && genres?.length" class="mt-3 flex flex-wrap gap-2">
-          <li
-            v-for="genre in genres"
-            :key="genre.id"
-            class="rounded-full border border-[var(--color-accent)]/35 bg-[var(--color-accent)]/10 px-3 py-1.5 text-sm font-semibold text-[var(--color-accent)]"
-          >
-            {{ genre.genreName }}
-          </li>
-        </ul>
-        <div v-else>Жанры недоступны</div>
-      </template>
-    </UModal>
   </div>
 
   <UpdateAvatarModal
     v-model:open="isOpenUpdateAvatarModal"
-    @success="fetchMe"
+    @success="refreshProfilePage"
   />
 
   <UpdateUsernameModal
     v-model:open="isOpenUpdateUsernameModal"
     :username="user?.username ?? ''"
-    @success="fetchMe"
+    @success="refreshProfilePage"
+  />
+
+  <UpdateAboutModal
+    v-model:open="isOpenUpdateAboutModal"
+    :about-me="user?.aboutMe ?? null"
+    @success="refreshProfilePage"
+  />
+
+  <UpdateGenresModal
+    v-model:open="isOpenUpdateGenresModal"
+    :saved-genres="user?.genres ?? []"
+    @success="refreshProfilePage"
   />
 </template>
 
@@ -169,6 +208,8 @@
 import UserAvatar from '~/components/Profile/UserAvatar.vue';
 import UpdateAvatarModal from '~/components/Profile/UpdateAvatarModal.vue';
 import UpdateUsernameModal from '~/components/Profile/UpdateUsernameModal.vue';
+import UpdateAboutModal from '~/components/Profile/UpdateAboutModal.vue';
+import UpdateGenresModal from '~/components/Profile/UpdateGenresModal.vue';
 import { useAuth } from '~/composables/useAuth';
 import { fetchClient } from '~/composables/useFetchClient';
 
@@ -176,19 +217,34 @@ definePageMeta({
   middleware: 'auth',
 });
 
-interface Genres {
+export interface Profile {
   id: number;
-  genreName: string;
-  imageUrl: string | null;
+  username: string;
+  email: string;
+  avatarUrl: string | null;
+  aboutMe: string | null;
 }
 
-const { user, fetchMe } = useAuth();
+export interface ProfileGenre {
+  id: number;
+  genreName: string;
+}
 
-const favoriteGenres = ['Боевики', 'Триллеры'];
+export interface FullProfile extends Profile {
+  genres: ProfileGenre[];
+}
+
+const { fetchMe } = useAuth();
 
 const isOpenUpdateAvatarModal = ref(false);
 const isOpenUpdateUsernameModal = ref(false);
+const isOpenUpdateAboutModal = ref(false);
+const isOpenUpdateGenresModal = ref(false);
 const deletePending = ref(false);
+
+const refreshProfilePage = async () => {
+  await Promise.all([refreshProfile(), fetchMe()]);
+};
 
 const deleteAvatar = async () => {
   deletePending.value = true;
@@ -196,7 +252,7 @@ const deleteAvatar = async () => {
     await fetchClient('/profile/delete-avatar', {
       method: 'DELETE',
     });
-    await fetchMe();
+    await refreshProfilePage();
   } catch (error) {
     console.error(error);
   } finally {
@@ -204,14 +260,13 @@ const deleteAvatar = async () => {
   }
 };
 
-const { data: genres } = await useAsyncData<Genres[] | undefined>(
-  'genres',
-  async () => {
-    try {
-      return await fetchClient<Genres[]>('/genres');
-    } catch (error) {
-      console.error(error);
-    }
-  },
-);
+const { data: user, refresh: refreshProfile } = await useAsyncData<
+  FullProfile | undefined
+>('profile', async () => {
+  try {
+    return await fetchClient<FullProfile>('/profile/info');
+  } catch (error) {
+    console.error(error);
+  }
+});
 </script>

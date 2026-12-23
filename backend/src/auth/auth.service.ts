@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -109,6 +110,11 @@ export class AuthService {
     oldPassword: string,
     newPassword: string,
   ) {
+    if (!oldPassword || !newPassword) {
+      throw new BadRequestException(
+        'Поля для нового и старого пароля обязательны',
+      );
+    }
     const findUser = await this.pool.query(
       'SELECT password_hash AS "passwordHash" FROM users WHERE id = $1',
       [userId],

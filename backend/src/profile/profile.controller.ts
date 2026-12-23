@@ -3,6 +3,7 @@ import {
   Body,
   Controller,
   Delete,
+  Get,
   Patch,
   Post,
   Req,
@@ -89,5 +90,11 @@ export class ProfileController {
       request.session.userId!,
       data.genreId,
     );
+  }
+
+  @UseGuards(SessionAuthGuard)
+  @Get('/info')
+  async getUserInfo(@Req() request: Request) {
+    return await this.profileService.getFullUserData(request.session.userId!);
   }
 }

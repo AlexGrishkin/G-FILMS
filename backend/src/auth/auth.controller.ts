@@ -53,6 +53,7 @@ export class AuthController {
 
   @UseGuards(SessionAuthGuard)
   @Post('/password')
+  @HttpCode(200)
   async updatePassword(
     @Req() request: Request,
     @Body() data: { oldPassword: string; newPassword: string },
