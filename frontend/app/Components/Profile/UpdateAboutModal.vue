@@ -8,7 +8,7 @@
         <div>
           <h2 class="font-display text-xl font-semibold">Обо мне</h2>
           <p class="mt-1 text-sm text-[var(--color-ink-soft)]">
-            Коротко расскажите о себе. Поле можно оставить пустым.
+            Коротко расскажите о себе.
           </p>
         </div>
 

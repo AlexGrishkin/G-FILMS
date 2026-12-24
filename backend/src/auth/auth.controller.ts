@@ -45,9 +45,11 @@ export class AuthController {
     });
   }
 
-  @UseGuards(SessionAuthGuard)
   @Get('/me')
   async authMe(@Req() request: Request) {
+    if (!request.session.userId) {
+      return null;
+    }
     return await this.authService.getUserById(request.session.userId!);
   }
 

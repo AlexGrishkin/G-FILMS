@@ -176,6 +176,17 @@
             Пока нет любимых жанров
           </p>
         </section>
+
+        <section class="mt-7 border-t border-[var(--color-line)] pt-6">
+          <UButton
+            color="neutral"
+            variant="outline"
+            icon="i-lucide-key-round"
+            label="Сменить пароль"
+            class="min-h-10"
+            @click="isOpenUpdatePasswordModal = true"
+          />
+        </section>
       </div>
     </section>
   </div>
@@ -202,6 +213,8 @@
     :saved-genres="user?.genres ?? []"
     @success="refreshProfilePage"
   />
+
+  <UpdatePasswordModal v-model:open="isOpenUpdatePasswordModal" />
 </template>
 
 <script setup lang="ts">
@@ -210,6 +223,7 @@ import UpdateAvatarModal from '~/components/Profile/UpdateAvatarModal.vue';
 import UpdateUsernameModal from '~/components/Profile/UpdateUsernameModal.vue';
 import UpdateAboutModal from '~/components/Profile/UpdateAboutModal.vue';
 import UpdateGenresModal from '~/components/Profile/UpdateGenresModal.vue';
+import UpdatePasswordModal from '~/components/Profile/UpdatePasswordModal.vue';
 import { useAuth } from '~/composables/useAuth';
 import { fetchClient } from '~/composables/useFetchClient';
 
@@ -240,6 +254,7 @@ const isOpenUpdateAvatarModal = ref(false);
 const isOpenUpdateUsernameModal = ref(false);
 const isOpenUpdateAboutModal = ref(false);
 const isOpenUpdateGenresModal = ref(false);
+const isOpenUpdatePasswordModal = ref(false);
 const deletePending = ref(false);
 
 const refreshProfilePage = async () => {

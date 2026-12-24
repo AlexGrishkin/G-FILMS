@@ -25,7 +25,9 @@ export class SessionAuthGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<Request>();
 
     if (!request.session?.userId) {
-      throw new UnauthorizedException('Пользователь не авторизован');
+      throw new UnauthorizedException('Пользователь не авторизован', {
+        errorCode: 'UNAUTHORIZED',
+      });
     }
 
     return true;

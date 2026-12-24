@@ -21,6 +21,12 @@ export async function fetchClient<T = unknown>(
       ? rawMessage.join(', ')
       : rawMessage;
 
+    if (error?.data?.errorCode === 'UNAUTHORIZED') {
+      const user = useState('auth-user', () => null);
+      user.value = null;
+      await navigateTo('/auth');
+    }
+
     throw Object.assign(new Error(message), {
       statusCode: error?.statusCode ?? error?.status,
       data: error?.data,
